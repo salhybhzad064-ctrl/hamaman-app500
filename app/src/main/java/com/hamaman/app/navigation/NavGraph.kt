@@ -18,38 +18,46 @@ fun NavGraph() {
     val navController = rememberNavController()
     val viewModel: IncidentViewModel = viewModel()
 
-    NavHost(navController = navController, startDestination = "dashboard") {
+    NavHost(
+        navController = navController,
+        startDestination = "dashboard"
+    ) {
         composable("dashboard") {
             DashboardScreen(
-                viewModel = viewModel,
-                onNavigateToForm = { navController.navigate("form") },
-                onNavigateToList = { navController.navigate("list") },
-                onNavigateToDetail = { id -> navController.navigate("detail/$id") }
+                onAddIncident = { navController.navigate("form") },
+                onViewList = { navController.navigate("list") },
+                onIncidentClick = { id -> navController.navigate("detail/$id") },
+                viewModel = viewModel
             )
         }
+
         composable("list") {
             IncidentListScreen(
-                viewModel = viewModel,
-                onNavigateBack = { navController.popBackStack() },
-                onNavigateToDetail = { id -> navController.navigate("detail/$id") },
-                onNavigateToForm = { navController.navigate("form") }
+                onBack = { navController.popBackStack() },
+                onIncidentClick = { id -> navController.navigate("detail/$id") },
+                viewModel = viewModel
             )
         }
+
         composable("form") {
             IncidentFormScreen(
-                viewModel = viewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() },
+                viewModel = viewModel
             )
         }
+
         composable(
             route = "detail/{incidentId}",
-            arguments = listOf(navArgument("incidentId") { type = NavType.LongType })
+            arguments = listOf(
+                navArgument("incidentId") { type = NavType.LongType }
+            )
         ) { backStackEntry ->
             val incidentId = backStackEntry.arguments?.getLong("incidentId") ?: 0L
             IncidentDetailScreen(
                 incidentId = incidentId,
-                viewModel = viewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                viewModel = viewModel
             )
         }
     }
