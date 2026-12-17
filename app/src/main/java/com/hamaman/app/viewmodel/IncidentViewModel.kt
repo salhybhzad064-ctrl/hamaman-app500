@@ -3,68 +3,73 @@ package com.hamaman.app.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.hamaman.app.HamAmanApp
-import com.hamaman.app.data.entity.Incident
-import com.hamaman.app.data.entity.IncidentStatus
-import com.hamaman.app.data.entity.RiskLevel
+import com.hamaman.app.data.local.AppDatabase
+import com.hamaman.app.data.local.IncidentEntity
 import com.hamaman.app.data.repository.IncidentRepository
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.util.Calendar
 
 class IncidentViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repo: IncidentRepository = (application as HamAmanApp).repository
+    private val repository: IncidentRepository
 
-    val allIncidents: Flow<List<Incident>> = repo.allIncidents
-    val openCount: Flow<Int> = repo.openCount
-    val todayIncidents: Flow<List<Incident>> = repo.getTodayIncidents(getStartOfDay())
+    val allIncidents: StateFlow<List<IncidentEntity>>
+    val openIncidentsCount: StateFlow<Int>
 
-    suspend fun getIncidentById(id: Long): Incident? {
-        return repo.getById(id)
+    private val _selectedIncident = MutableStateFlow<IncidentEntity?>(null)
+    val selectedIncident: StateFlow<IncidentEntity?> = _selectedIncident.asStateFlow()
+
+    init {
+        val incidentDao = AppDatabase.getDatabase(application).incidentDao()
+        repository = IncidentRepository(incidentDao)
+        
+        allIncidents = repository.allIncidents.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+        
+        openIncidentsCount = repository.openIncidentsCount.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
     }
 
-    fun saveIncident(
-        title: String,
-        description: String,
-        location: String,
-        type: String,
-        riskLevel: RiskLevel
-    ) {
+    fun loadIncident(id: Long) {
         viewModelScope.launch {
-            val incident = Incident(
-                title = title,
-                description = description,
-                location = location,
-                type = if (type == "NEAR_MISS") 
-                    com.hamaman.app.data.entity.IncidentType.NEAR_MISS 
-                else 
-                    com.hamaman.app.data.entity.IncidentType.INCIDENT,
-                riskLevel = riskLevel,
-                status = IncidentStatus.OPEN
-            )
-            repo.insert(incident)
+            _selectedIncident.value = repository.getIncidentById(id)
         }
     }
 
-    fun updateStatus(incident: Incident, status: IncidentStatus) {
+    fun insertIncident(incident: IncidentEntity, onComplete: (() -> Unit)? = null) {
         viewModelScope.launch {
-            repo.update(incident.copy(status = status))
+            repository.insertIncident(incident)
+            onComplete?.invoke()
         }
     }
 
-    fun deleteIncident(incident: Incident) {
+    fun updateIncident(incident: IncidentEntity, onComplete: (() -> Unit)? = null) {
         viewModelScope.launch {
-            repo.delete(incident)
+            repository.updateIncident(incident)
+            onComplete?.invoke()
         }
     }
 
-    private fun getStartOfDay(): Long {
-        return Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
+    fun deleteIncident(incident: IncidentEntity, onComplete: (() -> Unit)? = null) {
+        viewModelScope.launch {
+            repository.deleteIncident(incident)
+            onComplete?.invoke()
+        }
     }
+
+    // متدهای معادل (Alias) برای سازگاری با تمام فراخوانی‌ها
+    fun getById(id: Long) = loadIncident(id)
+    fun insert(incident: IncidentEntity) = insertIncident(incident)
+    fun update(incident: IncidentEntity) = updateIncident(incident)
+    fun delete(incident: IncidentEntity) = deleteIncident(incident)
 }
