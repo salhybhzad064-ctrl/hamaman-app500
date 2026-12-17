@@ -42,8 +42,7 @@ fun NavGraph() {
         composable("form") {
             IncidentFormScreen(
                 onBack = { navController.popBackStack() },
-                onSaved = { navController.popBackStack() },
-                viewModel = viewModel
+                onSaved = { navController.popBackStack() }
             )
         }
 
@@ -56,7 +55,7 @@ fun NavGraph() {
             val incidentId = backStackEntry.arguments?.getLong("incidentId") ?: 0L
             IncidentDetailScreen(
                 incidentId = incidentId,
-                onBack = { navController.popBackStack() },
+                onNavigateBack = { navController.popBackStack() },
                 viewModel = viewModel
             )
         }
