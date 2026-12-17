@@ -42,7 +42,8 @@ fun NavGraph() {
         composable("form") {
             IncidentFormScreen(
                 onBack = { navController.popBackStack() },
-                onSaved = { navController.popBackStack() }
+                onSaved = { navController.popBackStack() },
+                viewModel = viewModel
             )
         }
 
