@@ -3,12 +3,13 @@ package com.hamaman.app.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.hamaman.app.R
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hamaman.app.data.entity.RiskLevel
 import com.hamaman.app.ui.theme.riskColor
 import com.hamaman.app.viewmodel.IncidentViewModel
@@ -16,20 +17,25 @@ import com.hamaman.app.viewmodel.IncidentViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IncidentFormScreen(
-    viewModel: IncidentViewModel,
-    onSaved: () -> Unit
+    onBack: () -> Unit,
+    onSaved: () -> Unit,
+    incidentViewModel: IncidentViewModel = viewModel()
 ) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var location by remember { mutableStateOf("") }
     var type by remember { mutableStateOf("") }
     var selectedRisk by remember { mutableStateOf(RiskLevel.MEDIUM) }
-    val isSaving by viewModel.isSaving.collectAsState()
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.report_incident)) }
+                title = { Text("ثبت رویداد جدید") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت")
+                    }
+                }
             )
         }
     ) { padding ->
@@ -44,14 +50,14 @@ fun IncidentFormScreen(
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text(stringResource(R.string.title)) },
+                label = { Text("عنوان رویداد") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = description,
                 onValueChange = { description = it },
-                label = { Text(stringResource(R.string.description)) },
+                label = { Text("شرح رویداد") },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 3
             )
@@ -59,19 +65,19 @@ fun IncidentFormScreen(
             OutlinedTextField(
                 value = location,
                 onValueChange = { location = it },
-                label = { Text(stringResource(R.string.location)) },
+                label = { Text("محل وقوع") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = type,
                 onValueChange = { type = it },
-                label = { Text(stringResource(R.string.incident_type)) },
+                label = { Text("نوع رویداد (حادثه / شبه‌حادثه)") },
                 modifier = Modifier.fillMaxWidth()
             )
 
             Text(
-                text = stringResource(R.string.risk_level),
+                text = "سطح ریسک",
                 style = MaterialTheme.typography.titleMedium
             )
 
@@ -96,14 +102,14 @@ fun IncidentFormScreen(
             Button(
                 onClick = {
                     if (title.isNotBlank()) {
-                        viewModel.saveIncident(title, description, location, type, selectedRisk)
+                        incidentViewModel.saveIncident(title, description, location, type, selectedRisk)
                         onSaved()
                     }
                 },
-                enabled = title.isNotBlank() && !isSaving,
+                enabled = title.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(R.string.save_incident))
+                Text("ثبت و ذخیره رویداد")
             }
         }
     }
