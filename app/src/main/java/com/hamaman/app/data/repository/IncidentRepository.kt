@@ -11,11 +11,11 @@ class IncidentRepository(private val dao: IncidentDao) {
 
     fun getTodayIncidents(startOfDay: Long): Flow<List<Incident>> = dao.getTodayIncidents(startOfDay)
 
-    suspend fun getIncidentById(id: Long): Incident? = dao.getById(id)
+    suspend fun getById(id: Long): Incident? = dao.getById(id)
 
-    suspend fun insertIncident(incident: Incident): Long = dao.insert(incident)
+    suspend fun insert(incident: Incident): Long = dao.insert(incident)
 
-    suspend fun updateIncident(incident: Incident) = dao.update(incident)
+    suspend fun update(incident: Incident) = dao.update(incident)
 
-    suspend fun deleteIncident(incident: Incident) = dao.delete(incident)
+    suspend fun delete(incident: Incident) = dao.delete(incident)
 }
