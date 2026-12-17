@@ -6,38 +6,60 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.hamaman.app.data.entity.Incident
 import com.hamaman.app.data.entity.IncidentStatus
-import com.hamaman.app.ui.theme.riskColor
 import com.hamaman.app.viewmodel.IncidentViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun IncidentDetailScreen(
     incidentId: Long,
-    onBack: () -> Unit,
-    viewModel: IncidentViewModel = viewModel()
+    viewModel: IncidentViewModel,
+    onNavigateBack: () -> Unit
 ) {
-    val incident by viewModel.getIncidentById(incidentId).collectAsState(initial = null)
+    val coroutineScope = rememberCoroutineScope()
+    var incident by remember { mutableStateOf<Incident?>(null) }
+    var isLoading by remember { mutableStateOf(true) }
+
+    LaunchedEffect(incidentId) {
+        incident = viewModel.getIncidentById(incidentId)
+        isLoading = false
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("جزئیات رویداد") },
+                title = { Text("جزئیات گزارش") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onNavigateBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت")
                     }
                 },
                 actions = {
-                    incident?.let { item ->
+                    incident?.let { inc ->
                         IconButton(onClick = {
-                            viewModel.deleteIncident(item)
-                            onBack()
+                            coroutineScope.launch {
+                                val nextStatus = if (inc.status == IncidentStatus.OPEN) 
+                                    IncidentStatus.RESOLVED 
+                                else 
+                                    IncidentStatus.OPEN
+                                viewModel.updateStatus(inc, nextStatus)
+                                incident = viewModel.getIncidentById(incidentId)
+                            }
+                        }) {
+                            Icon(Icons.Default.Edit, contentDescription = "تغییر وضعیت")
+                        }
+                        IconButton(onClick = {
+                            coroutineScope.launch {
+                                viewModel.deleteIncident(inc)
+                                onNavigateBack()
+                            }
                         }) {
                             Icon(Icons.Default.Delete, contentDescription = "حذف")
                         }
@@ -46,63 +68,42 @@ fun IncidentDetailScreen(
             )
         }
     ) { padding ->
-        incident?.let { item ->
+        if (isLoading) {
+            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } else if (incident == null) {
+            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                Text("گزارش یافت نشد.")
+            }
+        } else {
+            val inc = incident!!
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
                     .padding(padding)
                     .padding(16.dp)
+                    .fillMaxSize()
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Card(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = item.title,
-                            style = MaterialTheme.typography.headlineSmall
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "محل: ${item.location}",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "شرح:",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = item.description,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(text = inc.title, style = MaterialTheme.typography.titleLarge)
+                        Text(text = "موقعیت: ${inc.location}", style = MaterialTheme.typography.bodyMedium)
+                        Text(text = "وضعیت: ${inc.status.name}", style = MaterialTheme.typography.bodyMedium)
+                        Text(text = "سطح ریسک: ${inc.riskLevel.name}", style = MaterialTheme.typography.bodyMedium)
+                        Text(text = "نوع: ${inc.type.name}", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
 
-                Text(
-                    text = "تغییر وضعیت رویداد",
-                    style = MaterialTheme.typography.titleMedium
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    IncidentStatus.entries.forEach { status ->
-                        FilterChip(
-                            selected = item.status == status,
-                            onClick = { viewModel.updateStatus(item.id, status) },
-                            label = { Text(status.labelFa) }
-                        )
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(text = "شرح جزئیات:", style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(text = inc.description, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }
-        } ?: Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = androidx.compose.ui.Alignment.Center
-        ) {
-            CircularProgressIndicator()
         }
     }
 }
