@@ -7,52 +7,49 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.hamaman.app.ui.screens.*
+import com.hamaman.app.ui.screens.DashboardScreen
+import com.hamaman.app.ui.screens.IncidentDetailScreen
+import com.hamaman.app.ui.screens.IncidentFormScreen
+import com.hamaman.app.ui.screens.IncidentListScreen
 import com.hamaman.app.viewmodel.IncidentViewModel
-
-sealed class Screen(val route: String) {
-    data object Dashboard : Screen("dashboard")
-    data object IncidentForm : Screen("incident_form")
-    data object IncidentList : Screen("incident_list")
-    data object IncidentDetail : Screen("incident_detail/{incidentId}") {
-        fun createRoute(id: Long) = "incident_detail/$id"
-    }
-}
 
 @Composable
 fun NavGraph() {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = Screen.Dashboard.route) {
-        composable(Screen.Dashboard.route) {
+    val viewModel: IncidentViewModel = viewModel()
+
+    NavHost(navController = navController, startDestination = "dashboard") {
+        composable("dashboard") {
             DashboardScreen(
-                onAddIncident = { navController.navigate(Screen.IncidentForm.route) },
-                onViewList = { navController.navigate(Screen.IncidentList.route) },
-                onIncidentClick = { id -> navController.navigate(Screen.IncidentDetail.createRoute(id)) }
+                viewModel = viewModel,
+                onNavigateToForm = { navController.navigate("form") },
+                onNavigateToList = { navController.navigate("list") },
+                onNavigateToDetail = { id -> navController.navigate("detail/$id") }
             )
         }
-        composable(Screen.IncidentForm.route) {
-            IncidentFormScreen(
-                onBack = { navController.popBackStack() },
-                onSaved = {
-                    navController.popBackStack(Screen.IncidentList.route, false)
-                    navController.navigate(Screen.IncidentList.route)
-                }
-            )
-        }
-        composable(Screen.IncidentList.route) {
+        composable("list") {
             IncidentListScreen(
-                onBack = { navController.popBackStack() },
-                onIncidentClick = { id -> navController.navigate(Screen.IncidentDetail.createRoute(id)) }
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToDetail = { id -> navController.navigate("detail/$id") },
+                onNavigateToForm = { navController.navigate("form") }
+            )
+        }
+        composable("form") {
+            IncidentFormScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
         composable(
-            Screen.IncidentDetail.route,
+            route = "detail/{incidentId}",
             arguments = listOf(navArgument("incidentId") { type = NavType.LongType })
         ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getLong("incidentId") ?: 0L
+            val incidentId = backStackEntry.arguments?.getLong("incidentId") ?: 0L
             IncidentDetailScreen(
-                incidentId = id,
-                onBack = { navController.popBackStack() }
+                incidentId = incidentId,
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
     }
