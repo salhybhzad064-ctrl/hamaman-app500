@@ -1,7 +1,8 @@
 package com.hamaman.app.viewmodel
 
 import android.app.Application
-import androidx.lifecycle.*
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.hamaman.app.HamAmanApp
 import com.hamaman.app.data.entity.Incident
 import com.hamaman.app.data.entity.IncidentStatus
@@ -15,8 +16,8 @@ import java.util.Calendar
 class IncidentViewModel(application: Application) : AndroidViewModel(application) {
     private val repo: IncidentRepository = (application as HamAmanApp).repository
 
-    val allIncidents = repo.allIncidents
-    val openCount = repo.openCount
+    val allIncidents: Flow<List<Incident>> = repo.allIncidents
+    val openCount: Flow<Int> = repo.openCount
     val todayIncidents: Flow<List<Incident>> = repo.getTodayIncidents(getStartOfDay())
 
     private fun getStartOfDay(): Long {
