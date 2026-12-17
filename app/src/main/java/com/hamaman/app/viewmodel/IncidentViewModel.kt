@@ -1,8 +1,7 @@
 package com.hamaman.app.viewmodel
 
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.*
 import com.hamaman.app.HamAmanApp
 import com.hamaman.app.data.entity.Incident
 import com.hamaman.app.data.entity.IncidentStatus
@@ -11,49 +10,55 @@ import com.hamaman.app.data.entity.RiskLevel
 import com.hamaman.app.data.repository.IncidentRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import java.util.Calendar
 
 class IncidentViewModel(application: Application) : AndroidViewModel(application) {
+    private val repo: IncidentRepository = (application as HamAmanApp).repository
 
-    // دریافت repository مستقیماً از Application (یا ساختار درست دیتابیس)
-    private val repository: IncidentRepository = (application as HamAmanApp).repository
+    val allIncidents = repo.allIncidents
+    val openCount = repo.openCount
+    val todayIncidents: Flow<List<Incident>> = repo.getTodayIncidents(getStartOfDay())
 
-    val allIncidents: Flow<List<Incident>> = repository.allIncidents
-    val openCount: Flow<Int> = repository.openCount
-
-    suspend fun getIncidentById(id: Long): Incident? {
-        return repository.getById(id)
+    private fun getStartOfDay(): Long {
+        val cal = Calendar.getInstance()
+        cal.set(Calendar.HOUR_OF_DAY, 0)
+        cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
+        return cal.timeInMillis
     }
+
+    suspend fun getIncidentById(id: Long): Incident? = repo.getById(id)
 
     fun saveIncident(
         title: String,
         description: String,
         location: String,
-        type: IncidentType,
+        type: String,
         riskLevel: RiskLevel
     ) {
         viewModelScope.launch {
-            val newIncident = Incident(
+            val incident = Incident(
                 title = title,
                 description = description,
                 location = location,
-                type = type, // استفاده از نوع ورودی صحیح
+                type = if (type == "NEAR_MISS") IncidentType.NEAR_MISS else IncidentType.INCIDENT,
                 riskLevel = riskLevel,
-                status = IncidentStatus.OPEN // مقداردهی الزامی وضعیت اولیه حادثه
+                status = IncidentStatus.OPEN
             )
-            repository.insert(newIncident)
+            repo.insert(incident)
         }
     }
 
-    fun updateIncidentStatus(incident: Incident, status: IncidentStatus) {
+    fun updateStatus(incident: Incident, status: IncidentStatus) {
         viewModelScope.launch {
-            val updated = incident.copy(status = status)
-            repository.update(updated)
+            repo.update(incident.copy(status = status))
         }
     }
 
     fun deleteIncident(incident: Incident) {
         viewModelScope.launch {
-            repository.delete(incident)
+            repo.delete(incident)
         }
     }
 }
