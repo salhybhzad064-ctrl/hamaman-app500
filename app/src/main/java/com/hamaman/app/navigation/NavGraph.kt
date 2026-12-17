@@ -26,22 +26,24 @@ fun NavGraph() {
             DashboardScreen(
                 onAddIncident = { navController.navigate("form") },
                 onViewList = { navController.navigate("list") },
-                onIncidentClick = { id -> navController.navigate("detail/$id") }
+                onIncidentClick = { id -> navController.navigate("detail/$id") },
+                viewModel = viewModel
             )
         }
 
         composable("list") {
             IncidentListScreen(
-                onNavigateBack = { navController.popBackStack() },
+                onBack = { navController.popBackStack() },
                 onIncidentClick = { id -> navController.navigate("detail/$id") },
-                onNavigateToForm = { navController.navigate("form") }
+                viewModel = viewModel
             )
         }
 
         composable("form") {
             IncidentFormScreen(
-                onNavigateBack = { navController.popBackStack() },
-                onSaved = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() },
+                viewModel = viewModel
             )
         }
 
@@ -54,7 +56,8 @@ fun NavGraph() {
             val incidentId = backStackEntry.arguments?.getLong("incidentId") ?: 0L
             IncidentDetailScreen(
                 incidentId = incidentId,
-                onNavigateBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                viewModel = viewModel
             )
         }
     }
