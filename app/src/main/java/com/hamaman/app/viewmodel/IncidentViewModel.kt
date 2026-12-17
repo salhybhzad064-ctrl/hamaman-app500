@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.hamaman.app.HamAmanApp
 import com.hamaman.app.data.entity.Incident
 import com.hamaman.app.data.entity.IncidentStatus
-import com.hamaman.app.data.entity.IncidentType
 import com.hamaman.app.data.entity.RiskLevel
 import com.hamaman.app.data.repository.IncidentRepository
 import kotlinx.coroutines.flow.Flow
@@ -21,32 +20,36 @@ class IncidentViewModel(application: Application) : AndroidViewModel(application
     val openCount: Flow<Int> = repo.openCount
     val todayIncidents: Flow<List<Incident>> = repo.getTodayIncidents(getStartOfDay())
 
-    suspend fun getIncidentById(id: Long): Incident? = repo.getById(id)
+    suspend fun getIncidentById(id: Long): Incident? {
+        return repo.getById(id)
+    }
 
     fun saveIncident(
         title: String,
         description: String,
         location: String,
-        type: IncidentType,
+        type: String,
         riskLevel: RiskLevel
     ) {
         viewModelScope.launch {
-            repo.insert(
-                Incident(
-                    title = title,
-                    description = description,
-                    location = location,
-                    type = type,
-                    riskLevel = riskLevel,
-                    status = IncidentStatus.OPEN
-                )
+            val incident = Incident(
+                title = title,
+                description = description,
+                location = location,
+                type = if (type == "NEAR_MISS") 
+                    com.hamaman.app.data.entity.IncidentType.NEAR_MISS 
+                else 
+                    com.hamaman.app.data.entity.IncidentType.INCIDENT,
+                riskLevel = riskLevel,
+                status = IncidentStatus.OPEN
             )
+            repo.insert(incident)
         }
     }
 
-    fun updateStatus(incident: Incident, newStatus: IncidentStatus) {
+    fun updateStatus(incident: Incident, status: IncidentStatus) {
         viewModelScope.launch {
-            repo.update(incident.copy(status = newStatus))
+            repo.update(incident.copy(status = status))
         }
     }
 
