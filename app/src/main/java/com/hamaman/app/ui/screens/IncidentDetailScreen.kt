@@ -45,10 +45,12 @@ fun IncidentDetailScreen(
                     incident?.let { inc ->
                         IconButton(onClick = {
                             coroutineScope.launch {
-                                val nextStatus = if (inc.status == IncidentStatus.OPEN) 
-                                    IncidentStatus.RESOLVED 
-                                else 
-                                    IncidentStatus.OPEN
+                                // چرخش وضعیت بین باز، در حال بررسی و بسته شده
+                                val nextStatus = when (inc.status) {
+                                    IncidentStatus.OPEN -> IncidentStatus.IN_PROGRESS
+                                    IncidentStatus.IN_PROGRESS -> IncidentStatus.CLOSED
+                                    IncidentStatus.CLOSED -> IncidentStatus.OPEN
+                                }
                                 viewModel.updateStatus(inc, nextStatus)
                                 incident = viewModel.getIncidentById(incidentId)
                             }
@@ -90,7 +92,7 @@ fun IncidentDetailScreen(
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(text = inc.title, style = MaterialTheme.typography.titleLarge)
                         Text(text = "موقعیت: ${inc.location}", style = MaterialTheme.typography.bodyMedium)
-                        Text(text = "وضعیت: ${inc.status.name}", style = MaterialTheme.typography.bodyMedium)
+                        Text(text = "وضعیت: ${inc.status.labelFa}", style = MaterialTheme.typography.bodyMedium)
                         Text(text = "سطح ریسک: ${inc.riskLevel.name}", style = MaterialTheme.typography.bodyMedium)
                         Text(text = "نوع: ${inc.type.name}", style = MaterialTheme.typography.bodyMedium)
                     }
