@@ -56,7 +56,7 @@ fun NavGraph() {
             val incidentId = backStackEntry.arguments?.getLong("incidentId") ?: 0L
             IncidentDetailScreen(
                 incidentId = incidentId,
-                onNavigateBack = { navController.popBackStack() },
+                onBack = { navController.popBackStack() },
                 viewModel = viewModel
             )
         }
