@@ -72,7 +72,7 @@ fun IncidentFormScreen(
             OutlinedTextField(
                 value = type,
                 onValueChange = { type = it },
-                label = { Text("نوع رویداد (حادثه / شبه‌حادثه)") },
+                label = { Text("نوع رویداد") },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -85,7 +85,7 @@ fun IncidentFormScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                RiskLevel.values().forEach { level ->
+                RiskLevel.entries.forEach { level ->
                     FilterChip(
                         selected = selectedRisk == level,
                         onClick = { selectedRisk = level },
