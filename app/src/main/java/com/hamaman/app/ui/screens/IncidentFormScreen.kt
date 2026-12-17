@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -19,7 +19,7 @@ import com.hamaman.app.viewmodel.IncidentViewModel
 fun IncidentFormScreen(
     onBack: () -> Unit,
     onSaved: () -> Unit,
-    incidentViewModel: IncidentViewModel = viewModel()
+    viewModel: IncidentViewModel = viewModel()
 ) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
@@ -33,7 +33,7 @@ fun IncidentFormScreen(
                 title = { Text("ثبت رویداد جدید") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
                     }
                 }
             )
@@ -102,7 +102,7 @@ fun IncidentFormScreen(
             Button(
                 onClick = {
                     if (title.isNotBlank()) {
-                        incidentViewModel.saveIncident(title, description, location, type, selectedRisk)
+                        viewModel.saveIncident(title, description, location, type, selectedRisk)
                         onSaved()
                     }
                 },
