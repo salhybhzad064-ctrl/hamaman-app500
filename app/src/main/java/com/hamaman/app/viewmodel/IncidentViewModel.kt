@@ -1,34 +1,36 @@
 package com.hamaman.app.viewmodel
 
 import android.app.Application
-import androidx.lifecycle.*
-import com.hamaman.app.HamAmanApp
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.hamaman.app.data.database.HamAmanDatabase
 import com.hamaman.app.data.entity.Incident
-import com.hamaman.app.data.entity.IncidentStatus
 import com.hamaman.app.data.entity.RiskLevel
 import com.hamaman.app.data.repository.IncidentRepository
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.util.Calendar
 
 class IncidentViewModel(application: Application) : AndroidViewModel(application) {
-    private val repo: IncidentRepository = (application as HamAmanApp).repository
 
-    val allIncidents = repo.allIncidents
-    val openCount = repo.openCount
+    private val repository: IncidentRepository
+    val allIncidents: StateFlow<List<Incident>>
 
-    val todayIncidents: Flow<List<Incident>> = repo.getTodayIncidents(getStartOfDay())
-
-    private fun getStartOfDay(): Long {
-        val cal = Calendar.getInstance()
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        cal.set(Calendar.MILLISECOND, 0)
-        return cal.timeInMillis
+    init {
+        val dao = HamAmanDatabase.getDatabase(application).incidentDao()
+        repository = IncidentRepository(dao)
+        allIncidents = repository.allIncidents.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
     }
 
-    suspend fun getIncidentById(id: Long): Incident? = repo.getById(id)
+    fun getIncidentById(id: Long): Flow<Incident?> {
+        return repository.getIncidentById(id)
+    }
 
     fun saveIncident(
         title: String,
@@ -42,26 +44,16 @@ class IncidentViewModel(application: Application) : AndroidViewModel(application
                 title = title,
                 description = description,
                 location = location,
-                type = if (type == "NEAR_MISS")
-                    com.hamaman.app.data.entity.IncidentType.NEAR_MISS
-                else
-                    com.hamaman.app.data.entity.IncidentType.INCIDENT,
-                riskLevel = riskLevel,
-                status = IncidentStatus.OPEN
+                type = type,
+                riskLevel = riskLevel
             )
-            repo.insert(incident)
-        }
-    }
-
-    fun updateStatus(incident: Incident, status: IncidentStatus) {
-        viewModelScope.launch {
-            repo.update(incident.copy(status = status))
+            repository.insert(incident)
         }
     }
 
     fun deleteIncident(incident: Incident) {
         viewModelScope.launch {
-            repo.delete(incident)
+            repository.delete(incident)
         }
     }
 }
