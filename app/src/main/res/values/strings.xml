@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">هم‌امان</string>
+    <string name="dashboard_title">داشبورد ایمنی</string>
+    <string name="incident_title">ثبت حادثه / شبه‌حادثه</string>
+    <string name="incidents_list">لیست حوادث</string>
+    <string name="incident_detail">جزئیات حادثه</string>
+    <string name="save_incident">ذخیره</string>
+    <string name="risk_level">سطح ریسک</string>
+    <string name="low">کم</string>
+    <string name="medium">متوسط</string>
+    <string name="high">زیاد</string>
+    <string name="critical">بحرانی</string>
+    <string name="incident_type">نوع رویداد</string>
+    <string name="incident">حادثه</string>
+    <string name="near_miss">شبه‌حادثه</string>
+    <string name="description">توضیحات</string>
+    <string name="location">محل رویداد</string>
+    <string name="date_time">تاریخ و ساعت</string>
+    <string name="delete">حذف</string>
+    <string name="back">بازگشت</string>
+    <string name="no_incidents">هنوز حادثه‌ای ثبت نشده است</string>
+    <string name="total_incidents">کل حوادث</string>
+    <string name="today_incidents">حوادث امروز</string>
+    <string name="open_incidents">حوادث باز</string>
+</resources>
