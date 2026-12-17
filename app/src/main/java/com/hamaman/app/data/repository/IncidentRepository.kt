@@ -4,19 +4,18 @@ import com.hamaman.app.data.dao.IncidentDao
 import com.hamaman.app.data.entity.Incident
 import kotlinx.coroutines.flow.Flow
 
-class IncidentRepository(private val incidentDao: IncidentDao) {
+class IncidentRepository(private val dao: IncidentDao) {
 
-    val allIncidents: Flow<List<Incident>> = incidentDao.getAllIncidents()
+    val allIncidents: Flow<List<Incident>> = dao.getAllIncidents()
+    val openCount: Flow<Int> = dao.getOpenCount()
 
-    fun getIncidentById(id: Long): Flow<Incident?> {
-        return incidentDao.getIncidentById(id)
-    }
+    fun getTodayIncidents(startOfDay: Long): Flow<List<Incident>> = dao.getTodayIncidents(startOfDay)
 
-    suspend fun insert(incident: Incident) {
-        incidentDao.insertIncident(incident)
-    }
+    suspend fun getIncidentById(id: Long): Incident? = dao.getById(id)
 
-    suspend fun delete(incident: Incident) {
-        incidentDao.deleteIncident(incident)
-    }
+    suspend fun insertIncident(incident: Incident): Long = dao.insert(incident)
+
+    suspend fun updateIncident(incident: Incident) = dao.update(incident)
+
+    suspend fun deleteIncident(incident: Incident) = dao.delete(incident)
 }
