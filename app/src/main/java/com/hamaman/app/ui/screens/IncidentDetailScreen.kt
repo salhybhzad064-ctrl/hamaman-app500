@@ -4,13 +4,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hamaman.app.data.entity.Incident
 import com.hamaman.app.data.entity.IncidentStatus
 import com.hamaman.app.viewmodel.IncidentViewModel
@@ -20,8 +21,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun IncidentDetailScreen(
     incidentId: Long,
-    viewModel: IncidentViewModel,
-    onNavigateBack: () -> Unit
+    onBack: () -> Unit,
+    viewModel: IncidentViewModel = viewModel()
 ) {
     val coroutineScope = rememberCoroutineScope()
     var incident by remember { mutableStateOf<Incident?>(null) }
@@ -37,15 +38,14 @@ fun IncidentDetailScreen(
             TopAppBar(
                 title = { Text("جزئیات گزارش") },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "بازگشت")
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
                     }
                 },
                 actions = {
                     incident?.let { inc ->
                         IconButton(onClick = {
                             coroutineScope.launch {
-                                // چرخش وضعیت بین باز، در حال بررسی و بسته شده
                                 val nextStatus = when (inc.status) {
                                     IncidentStatus.OPEN -> IncidentStatus.IN_PROGRESS
                                     IncidentStatus.IN_PROGRESS -> IncidentStatus.CLOSED
@@ -60,7 +60,7 @@ fun IncidentDetailScreen(
                         IconButton(onClick = {
                             coroutineScope.launch {
                                 viewModel.deleteIncident(inc)
-                                onNavigateBack()
+                                onBack()
                             }
                         }) {
                             Icon(Icons.Default.Delete, contentDescription = "حذف")
@@ -79,30 +79,31 @@ fun IncidentDetailScreen(
                 Text("گزارش یافت نشد.")
             }
         } else {
-            val inc = incident!!
-            Column(
-                modifier = Modifier
-                    .padding(padding)
-                    .padding(16.dp)
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(text = inc.title, style = MaterialTheme.typography.titleLarge)
-                        Text(text = "موقعیت: ${inc.location}", style = MaterialTheme.typography.bodyMedium)
-                        Text(text = "وضعیت: ${inc.status.labelFa}", style = MaterialTheme.typography.bodyMedium)
-                        Text(text = "سطح ریسک: ${inc.riskLevel.name}", style = MaterialTheme.typography.bodyMedium)
-                        Text(text = "نوع: ${inc.type.name}", style = MaterialTheme.typography.bodyMedium)
+            incident?.let { inc ->
+                Column(
+                    modifier = Modifier
+                        .padding(padding)
+                        .padding(16.dp)
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(text = inc.title, style = MaterialTheme.typography.titleLarge)
+                            Text(text = "موقعیت: ${inc.location}", style = MaterialTheme.typography.bodyMedium)
+                            Text(text = "وضعیت: ${inc.status.labelFa}", style = MaterialTheme.typography.bodyMedium)
+                            Text(text = "سطح ریسک: ${inc.riskLevel.name}", style = MaterialTheme.typography.bodyMedium)
+                            Text(text = "نوع: ${inc.type.name}", style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
-                }
 
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(text = "شرح جزئیات:", style = MaterialTheme.typography.titleMedium)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(text = inc.description, style = MaterialTheme.typography.bodyLarge)
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(text = "شرح جزئیات:", style = MaterialTheme.typography.titleMedium)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(text = inc.description, style = MaterialTheme.typography.bodyLarge)
+                        }
                     }
                 }
             }
